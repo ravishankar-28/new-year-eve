@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<title>A New Year surprise ✨</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=Great+Vibes&display=swap" rel="stylesheet">
+<style>
+:root{--night:#0d0b2b;--plum:#32145a;--gold:#e9c46a;--champagne:#f8ebcd;--rose:#8f2448;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;font-family:'Cormorant Garamond',Georgia,serif;font-size:1.15rem;color:var(--champagne);
+ background:radial-gradient(circle at 50% 0,var(--plum),var(--night) 70%) fixed;overflow-x:hidden;text-align:center}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+main{position:relative;max-width:620px;margin:auto;padding:calc(64px + env(safe-area-inset-top)) 18px calc(40px + env(safe-area-inset-bottom))}
+h1,h2{color:var(--gold);line-height:1.15;text-shadow:0 0 24px #e9c46a55}
+h1{font-size:clamp(2.2rem,8vw,3.4rem);margin-bottom:8px}
+.card{background:#ffffff12;border:1px solid #e9c46a55;border-radius:22px;padding:26px 20px;margin-top:24px;
+ backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 20px 60px #0007}
+label{display:block;text-align:left;margin:12px 0 4px}
+input,select{width:100%;padding:12px;font:inherit;color:var(--champagne);background:#140f38;border:1px solid #e9c46a66;border-radius:12px}
+.buttons{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px}
+button{font:700 1.05rem 'Cormorant Garamond',Georgia,serif;padding:11px;border-radius:30px;border:1px solid var(--gold);background:none;color:var(--champagne);cursor:pointer;transition:.25s}
+button:hover:enabled{background:#e9c46a22;transform:translateY(-2px)}
+button.primary{background:linear-gradient(120deg,#f8ebcd,#e9c46a);color:var(--night);grid-column:1/-1}
+button.primary:hover:enabled{filter:brightness(1.1);background:linear-gradient(120deg,#f8ebcd,#e9c46a)}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#status{margin-top:14px;min-height:1.4em;overflow-wrap:anywhere}
+#music{position:fixed;z-index:5;right:12px;top:calc(12px + env(safe-area-inset-top));padding:7px 14px;background:#140f38cc}
+/* Envelope */
+#gate{min-height:70vh;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:36px}
+#envelope{position:relative;width:min(320px,82vw);aspect-ratio:3/2;padding:0;border:0;border-radius:10px;background:#d9b978;perspective:900px;animation:float 4s ease-in-out infinite;filter:drop-shadow(0 0 30px #e9c46a55)}
+#envelope:hover:enabled{background:#d9b978;transform:none}
+#envelope:disabled{opacity:1}
+#envelope span{position:absolute;display:block}
+.letter{inset:10px 16px;background:#fff8e8;border-radius:6px;color:var(--rose);font:2rem 'Great Vibes',cursive;padding-top:18px;transition:transform .9s .6s;z-index:1}
+.pocket{inset:0;z-index:2;background:linear-gradient(#e8cd93,#c9a35f);clip-path:polygon(0 0,50% 58%,100% 0,100% 100%,0 100%);border-radius:0 0 10px 10px}
+.flap{inset:0 0 38% 0;z-index:3;background:linear-gradient(#f3dca8,#d6b06a);clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .7s,z-index 0s .4s}
+.seal{left:calc(50% - 29px);top:calc(62% - 29px);width:58px;height:58px;border-radius:50%;background:var(--rose);color:var(--gold);font-size:1.6rem;line-height:58px;z-index:4;transition:.4s}
+.open .flap{transform:rotateX(180deg);z-index:0}
+.open .seal{opacity:0;transform:scale(1.8)}
+.open .letter{transform:translateY(-55%)}
+#greeting>*{animation:rise 1s both}
+#greeting>:nth-child(2){animation-delay:.5s}
+#greeting>:nth-child(3){animation-delay:1.1s}
+.name{font:clamp(2.8rem,13vw,4.8rem)/1.3 'Great Vibes',cursive;color:var(--champagne);overflow-wrap:anywhere;animation:float 5s ease-in-out infinite}
+#greeting>.name{animation:rise 1s .5s both,float 5s 1.5s ease-in-out infinite}
+#message{font-size:1.35rem;line-height:1.7}
+.sign{margin-top:22px;font-style:italic;color:var(--gold)}
+[hidden]{display:none!important}
+@keyframes float{50%{translate:0 -10px}}
+@keyframes rise{from{opacity:0;transform:translateY(24px)}}
+@media(max-width:400px){.buttons{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<button id="music" type="button" aria-pressed="false">♪ Music off</button>
+<main id="app"></main>
+
+<!-- Creator markup is only inserted when the URL has no "to" parameter -->
+<template id="creator">
+  <h1>Send a little New Year magic</h1>
+  <p>Write their name, choose how you know them, and share the link.</p>
+  <section class="card">
+    <label for="name">Recipient's name</label>
+    <input id="name" maxlength="40" autocomplete="off" placeholder="Ravi">
+    <label for="relation">Your relationship</label>
+    <select id="relation"></select>
+    <label for="tone">Message tone</label>
+    <select id="tone"></select>
+    <div class="buttons">
+      <button class="primary" id="generate">Generate wish</button>
+      <button id="preview" disabled>Preview wish</button>
+      <button id="copy" disabled>Copy personalised link</button>
+      <button id="whatsapp" disabled>Share via WhatsApp</button>
+      <button id="share" disabled>Share from phone</button>
+      <button id="reset">Reset form</button>
+    </div>
+    <p id="status" role="status"></p>
+  </section>
+</template>
+
+<template id="recipient">
+  <section id="gate">
+    <h1>Someone has a special surprise for you</h1>
+    <button id="envelope" aria-label="Open your envelope">
+      <span class="letter">For you</span><span class="pocket"></span><span class="flap"></span><span class="seal">✦</span>
+    </button>
+    <p>Tap the envelope to open it</p>
+  </section>
+  <section id="greeting" hidden>
+    <h1>Happy New Year 2027</h1>
+    <h2 class="name" id="who"></h2>
+    <div class="card"><p id="message"></p><p class="sign">With love and best wishes ❤️</p></div>
+  </section>
+</template>
+
+<script>
+'use strict';
+/* ---------- Message library ---------- */
+// key: [label, three relationship-specific messages]
+const RELATIONS = {
+  BestFriend:['Best Friend',['You know my worst jokes and still stay. May 2027 give us new memories to laugh about for years.','Through every high and low you have been my loyal one. Here’s to another year of us against the world.','Some of my favourite memories have you in them. Let’s make many more this year.']],
+  Friend:['Friend',['Your friendship makes ordinary days lighter. May 2027 bring you good people and happy surprises.','I’m glad our paths crossed. I hope this year is as kind to you as you are to others.','Here’s to more chats, more laughs and more reasons to celebrate together.']],
+  Brother:['Brother',['From fighting over the remote to having each other’s backs, you’re my brother through it all. May you win big in 2027.','You’ve been my support, even when you pretended not to care. I’m always cheering for you.','Our childhood memories still make me smile. May this year bring you strength and success.']],
+  Sister:['Sister',['You are my secret keeper and my favourite argument. May 2027 be as bright as you are.','From shared childhood stories to grown-up worries, your affection has stayed with me.','No one understands our family jokes like you. I wish you joy, health and every dream within reach.']],
+  Mother:['Mother',['Maa, your love has been my home all my life. May 2027 give you the rest and happiness you so freely give.','Thank you for every prayer, every meal and every worry you carried for me. May you be blessed with good health.','Your unconditional love made me who I am. This year, I wish you as much care as you have given.']],
+  Father:['Father',['Papa, I understand your sacrifices more every year. May 2027 bring you health, peace and pride.','Your guidance has steadied me when I felt lost. Thank you, and may this year treat you gently.','You showed me strength through your actions. With deep respect, I wish you a year of well-earned happiness.']],
+  Boyfriend:['Boyfriend',['My favourite memories begin with you beside me. I want 2027 and all the years after to hold many more.','You feel like home to me. Here’s to loving you a little more every day this year.','Holding your hand into a new year is my happiest wish. Our future looks lovely from here.']],
+  Girlfriend:['Girlfriend',['Your smile is my favourite part of any day. May 2027 be full of us, our dreams and our little moments.','Loving you has made life softer and brighter. I can’t wait for what we build next.','Every memory with you is one I keep close. Here’s to writing the next chapter together.']],
+  Crush:['Crush',['Just a little wish that your 2027 is as lovely as your smile.','Some people make a day nicer just by being in it. You’re one of them. Have a wonderful year.','I hope this year brings you happy surprises, and maybe a few more conversations with me.']],
+  Husband:['Husband',['Sharing a life with you is my greatest blessing. May 2027 bring us closer and keep you healthy and happy.','My partner and my safe place: thank you for all you do for us. Here’s to our next year together.','With you, even ordinary evenings become memories. I choose you again this year.']],
+  Wife:['Wife',['You turn our house into a home. May 2027 give you every joy you give to us.','My partner and my best decision: thank you for your love and patience. Here’s to our future.','Every year with you is richer than the last. I choose you again, today and always.']],
+  Teacher:['Teacher',['Thank you for your patience and wisdom. Your lessons stay with me well beyond the classroom. Wishing you a fulfilling 2027.','You helped me believe I could learn difficult things. With respect and gratitude, I wish you good health and joy.','Your guidance shapes more lives than you know. May this year honour you as you deserve.']],
+  Cousin:['Cousin',['From family functions to midnight gossip, you make being related fun. Have a brilliant 2027.','Cousins are our first gang, and I’m lucky you’re in mine. May this year be generous to you.','Here’s to old family stories and new ones we have yet to create.']],
+  Colleague:['Colleague',['It is a pleasure working with you. May 2027 bring you success, recognition and exciting opportunities.','Thank you for your support and teamwork. Wishing you growth in every goal this year.','May the year ahead open good doors for your career, with a healthy balance beyond work.']],
+  Other:['Other',['You are part of what made the past year meaningful. May 2027 bring you peace and happiness.','Wishing you good health, warm company and many reasons to smile this year.','May the new year open kind new chapters for you.']]
+};
+// key: [label, openers, closers]
+const TONES = {
+  emotional:['Emotional',['As this year ends, my heart is full thinking of you.','I don’t say this often enough, but you matter to me.'],['I’m truly grateful for you.','May you never doubt how much you are valued.']],
+  heart:['Heart-touching',['Among all the things this year gave me, you are one I treasure.','Some people leave a warm mark on our lives, and you are one.'],['May the kindness you give find its way back to you.','You are in my good wishes today.']],
+  funny:['Funny',['Breaking news: you survived 2026, and nobody is more surprised than your alarm clock.','New year, new you. Please keep the good parts, I’ve just got used to them.'],['May your Wi-Fi be strong and your Mondays short.','May your resolutions last at least until the 3rd of January.']],
+  romantic:['Romantic',['If midnight grants one wish, mine already has your name.','The stars are showing off tonight, but I’d still rather look at you.'],['My heart is yours this year too.','Meet me in every tomorrow.']],
+  cute:['Cute',['Sending you a tiny box of sparkles and one very big smile! ✨','Knock knock, it’s a little happiness delivery for you! 🎈'],['Stay as sweet as you are. 🌸','Consider yourself wrapped in a cosy virtual hug. 🤗']],
+  respectful:['Respectful',['With sincere regard, I send you my warmest New Year greetings.','On this new beginning, please accept my heartfelt good wishes.'],['May you enjoy good health, peace and prosperity.','I wish you and your loved ones a blessed year.']],
+  motivational:['Motivational',['A fresh year is here, and you are more ready than you think.','Twelve new months, and every one is a chance to begin.'],['Dream boldly and take the first step.','Keep going; your best chapter can start today.']],
+  deep:['Deep and meaningful',['Time moves quietly, and it shows us who truly counts.','A new year is less about the calendar and more about who we carry into it.'],['May you find meaning in small moments.','May you grow gently and stay true to yourself.']],
+  short:['Short and sweet',[''],['Happy 2027! ✨','Shine bright! ✨']]
+};
+const ROMANCE = ['Boyfriend','Girlfriend','Husband','Wife'];
+
+/* ---------- Helpers ---------- */
+const $ = id => document.getElementById(id);
+const has = (o,k) => Object.prototype.hasOwnProperty.call(o,k);
+const allowed = (rel,tone) => tone !== 'romantic' || ROMANCE.includes(rel);
+function hash(s){ let h=2166136261; for(const c of s){h^=c.codePointAt(0); h=Math.imul(h,16777619);} return h>>>0; }
+function token(){ return Array.from(crypto.getRandomValues(new Uint32Array(2)),n=>n.toString(36)).join(''); }
+// The token seeds the random choice, so preview and recipient see the same words
+function buildMessage(rel,tone,tok){
+  const pick=(list,part)=>list[hash(tok+part)%list.length];
+  const [,open,close]=TONES[tone];
+  return [pick(open,'o'),pick(RELATIONS[rel][1],'r'),pick(close,'c')].filter(Boolean).join(' ');
+}
+
+/* ---------- Creator ---------- */
+function startCreator(){
+  $('app').append($('creator').content.cloneNode(true));
+  document.title='Create a New Year wish';
+  const fill=(el,data)=>Object.entries(data).forEach(([k,v])=>el.add(new Option(v[0],k)));
+  fill($('relation'),RELATIONS); fill($('tone'),TONES);
+  let link='', text='';
+  const actions=['preview','copy','whatsapp','share'];
+  const say=m=>$('status').textContent=m;
+  const enable=on=>actions.forEach(id=>$(id).disabled=!on);
+  const clear=()=>{link='';enable(false);say('');};
+  const syncTones=()=>{
+    const rel=$('relation').value, t=$('tone');
+    [...t.options].forEach(o=>o.disabled=!allowed(rel,o.value));
+    if(!allowed(rel,t.value)) t.value='heart';
+  };
+  syncTones();
+  $('relation').onchange=()=>{syncTones();clear();};
+  $('tone').onchange=$('name').oninput=clear;
+
+  $('generate').onclick=()=>{
+    const name=$('name').value.trim();
+    if(!name){say('Enter the recipient’s name first.');$('name').focus();return;}
+    const params=new URLSearchParams({to:name,relation:$('relation').value,tone:$('tone').value,token:token()});
+    link=location.href.split(/[?#]/)[0]+'?'+params;
+    text=`${name}, I made you a New Year surprise ✨ Open it here: ${link}`;
+    enable(true);
+    say(location.protocol==='file:'?'Wish ready. Publish the page before sharing: this link only works on your device.':'Wish ready. Preview it or share the link.');
+  };
+  $('preview').onclick=()=>window.open(link,'_blank','noopener');
+  $('copy').onclick=async()=>{
+    try{await navigator.clipboard.writeText(link);say('Link copied.');}
+    catch{say('Copy this link: '+link);}
+  };
+  $('whatsapp').onclick=()=>window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank','noopener');
+  $('share').onclick=async()=>{
+    if(!navigator.share){say('Sharing isn’t available in this browser. Use Copy or WhatsApp.');return;}
+    try{await navigator.share({title:'A New Year surprise',text:'I made you a New Year surprise ✨',url:link});}
+    catch(e){if(e.name!=='AbortError')say('Sharing failed. Use Copy instead.');}
+  };
+  $('reset').onclick=()=>{$('name').value='';$('relation').selectedIndex=0;$('tone').selectedIndex=0;syncTones();clear();};
+}
+
+/* ---------- Recipient (read-only) ---------- */
+function startRecipient(q){
+  $('app').append($('recipient').content.cloneNode(true));
+  $('creator').remove();
+  const name=(q.get('to')||'').trim().slice(0,40)||'Dear one';
+  const rel=has(RELATIONS,q.get('relation'))?q.get('relation'):'Friend';
+  let tone=has(TONES,q.get('tone'))?q.get('tone'):'heart';
+  if(!allowed(rel,tone)) tone='heart';
+  $('who').textContent=name; // textContent: names are never treated as HTML
+  $('message').textContent=buildMessage(rel,tone,q.get('token')||name);
+  $('envelope').onclick=()=>{
+    $('envelope').classList.add('open');
+    $('envelope').disabled=true;
+    setTimeout(()=>{$('gate').hidden=true;$('greeting').hidden=false;scrollTo(0,0);burst();},1800);
+  };
+}
+
+/* ---------- Stars and sparkles ---------- */
+const cv=$('sky'), cx=cv.getContext('2d');
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let W,H,dots=[];
+const dot=(x,y,vx,vy,life)=>({x,y,vx,vy,life,r:Math.random()*1.8+.4,p:Math.random()*7,c:Math.random()<.5?'#e9c46a':'#f8ebcd'});
+function resize(){
+  W=cv.width=innerWidth; H=cv.height=innerHeight;
+  dots=Array.from({length:Math.min(150,W/6+50)},()=>dot(Math.random()*W,Math.random()*H,0,-Math.random()*.25,Infinity));
+  draw(0);
+}
+function burst(){
+  if(calm) return;
+  for(let i=0;i<110;i++){const a=Math.random()*6.3,s=Math.random()*5+1;dots.push(dot(W/2,H/3,Math.cos(a)*s,Math.sin(a)*s,90));}
+}
+function draw(t){
+  cx.clearRect(0,0,W,H);
+  dots=dots.filter(d=>d.life-->0);
+  for(const d of dots){
+    d.x+=d.vx; d.y+=d.vy;
+    if(d.life===Infinity&&d.y<0) d.y=H;
+    cx.globalAlpha=.55+.45*Math.sin(t/600+d.p);
+    cx.fillStyle=d.c; cx.shadowColor=d.c; cx.shadowBlur=8;
+    cx.beginPath(); cx.arc(d.x,d.y,d.r,0,7); cx.fill();
+  }
+}
+function loop(t){draw(t);requestAnimationFrame(loop);}
+
+/* ---------- Optional chimes (Web Audio, off until tapped) ---------- */
+let audio,timer;
+function chime(){
+  const notes=[523.25,587.33,659.25,783.99,880];
+  const o=audio.createOscillator(), g=audio.createGain(), now=audio.currentTime;
+  o.frequency.value=notes[Math.floor(Math.random()*notes.length)];
+  g.gain.setValueAtTime(.0001,now);
+  g.gain.exponentialRampToValueAtTime(.09,now+.05);
+  g.gain.exponentialRampToValueAtTime(.0001,now+2.5);
+  o.connect(g).connect(audio.destination); o.start(); o.stop(now+2.6);
+}
+$('music').onclick=()=>{
+  const Ctx=window.AudioContext||window.webkitAudioContext;
+  if(!Ctx) return;
+  if(timer){clearInterval(timer);timer=null;}
+  else{audio=audio||new Ctx();audio.resume();chime();timer=setInterval(chime,900);}
+  $('music').textContent=timer?'♪ Music on':'♪ Music off';
+  $('music').setAttribute('aria-pressed',String(!!timer));
+};
+
+/* ---------- Start ---------- */
+const query=new URLSearchParams(location.search);
+query.has('to')?startRecipient(query):startCreator();
+addEventListener('resize',resize);
+resize();
+if(!calm) requestAnimationFrame(loop);
+</script>
+</body>
+</html>
